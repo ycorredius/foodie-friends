@@ -34,7 +34,7 @@ gem "solid_cable"
 gem "bootsnap", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 # image_processing 2.x no longer depends on ruby-vips; Active Storage needs it for the :vips processor.
 gem "ruby-vips", "~> 2.2", require: false
 
