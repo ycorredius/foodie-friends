@@ -46,6 +46,20 @@ RSpec.describe "API recipe photos", type: :request do
     end
   end
 
+  # Rails' own endpoint would let anyone upload any file without signing in.
+  describe "POST /rails/active_storage/direct_uploads" do
+    ["", ".json", "/"].each do |suffix|
+      it "is closed, even when signed in (path ending #{suffix.inspect})" do
+        [{}, headers].each do |request_headers|
+          expect {
+            post "/rails/active_storage/direct_uploads#{suffix}", params: blob_params, headers: request_headers, as: :json
+          }.not_to change(ActiveStorage::Blob, :count)
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+    end
+  end
+
   describe "attaching to a recipe" do
     it "creates a recipe with a photo" do
       signed_id = upload_photo
