@@ -32,7 +32,7 @@ Screens opened on top of the tabs:
 ### Sign in / sign up
 
 - Short and friendly. Sign-up asks for first name, last name, email and password only.
-- After sign-up, a **short, skippable setup**: how many people you cook for, your weekly grocery budget, then diets and allergies, the day your week starts, and units (US or metric). Each one makes the app feel right from the start: the budget and savings appear right away, suggestions avoid what you can't eat, and planned meals default to the right servings.
+- After sign-up, a **short, skippable setup**: how many people you cook for, your weekly grocery budget, then diets and allergies, the day your week starts, and units (US or metric). Each one makes the app feel right from the start: the budget and savings appear right away, suggestions avoid what you can't eat, and planned meals default to enough batches.
 
 ### Home (this week)
 
@@ -66,8 +66,8 @@ The screen that carries the mission: what this week costs, and what it saves.
 
 ### Recipe detail
 
-- Photo at the top, then title, author, times and **cost per serving** (with the total for the chosen servings).
-- **Servings stepper (− 4 +)** that rescales ingredients and cost right away; the API accepts `servings`.
+- Photo at the top, then title, author, times and **cost per serving**.
+- **Amounts as the author wrote them** ("Makes 6"). No scaling to exact servings (decided 2026-12-22): nobody cooks ⅓ of a can. Opened from a meal planned as 2 batches, amounts are doubled under a clear "Double batch" label; the API accepts `batches`.
 - Ingredients in the reader's own units (the API converts).
 - Steps numbered, in large text, readable at arm's length while cooking. Consider keeping the screen awake while a recipe is open.
 - Actions:
@@ -77,7 +77,7 @@ The screen that carries the mission: what this week costs, and what it saves.
 
 ### Add to plan (bottom sheet)
 
-- Pick a day (this week's days as chips, a calendar for later dates), a meal slot (breakfast, lunch, dinner, snack) and servings, defaulting to the household size.
+- Pick a day (this week's days as chips, a calendar for later dates), a meal slot (breakfast, lunch, dinner, snack) and batches (1×, 2×, 3×), defaulting to enough to feed the household, with what's left over ("Makes 6, about 3 left over").
 - One tap to confirm. Adding the same meal twice does no harm: the API returns the meal that already exists.
 
 ### Plan
@@ -85,7 +85,7 @@ The screen that carries the mission: what this week costs, and what it saves.
 - **Week view:** the week as a vertical list of days, starting at today, which is highlighted. Each day shows its meals under small slot labels, with their costs. Swipe or use arrows to change weeks.
 - **Budget bar** at the top: the week's planned cost against the budget, updated as meals change.
 - **Suggest my week** (Phase 8): choose which days and slots to fill; the app proposes meals within the budget and your preferences. Review the proposal, swap any meal for another suggestion, then accept it.
-- **Editing a meal:** tap it to change servings, move it or remove it. If the API answers `409` (someone else changed it), show "This meal was changed elsewhere. Here's the latest" and reload it. Don't show an error.
+- **Editing a meal:** tap it to change batches, move it or remove it. If the API answers `409` (someone else changed it), show "This meal was changed elsewhere. Here's the latest" and reload it. Don't show an error.
 - **Overflow menu:** **Copy last week**, **Apply a template**, **Save week as template**. When the week already has meals, the API answers `409`; turn that into a clear choice: "Replace this week's 6 meals?" with **Cancel** / **Replace** (resend with `replace: true`).
 - **Unavailable recipes:** meals whose recipe is no longer available (`unavailable: true`) appear greyed out with "No longer available" and a remove button.
 - A **Make grocery list for this week** button.
@@ -123,7 +123,7 @@ The **Sage & Slate** palette (chosen 2026-11-13; see [BRAND.md](BRAND.md)), as c
 | Role | Light | Dark | Used for |
 |---|---|---|---|
 | Primary (slate teal) | `#2F5D62` | `#7FB3B0` | Main buttons, active tab, links, the budget bar. Text on it: white in light mode, `#151B1B` in dark |
-| Secondary (sage) | `#DBE8D6` | `#2C3D2C` | Chips, filters, the servings stepper. Text on it: `#2F4A2C` light, `#C4DCBF` dark |
+| Secondary (sage) | `#DBE8D6` | `#2C3D2C` | Chips, filters, the batches stepper. Text on it: `#2F4A2C` light, `#C4DCBF` dark |
 | Highlight (wheat) | `#E9C46A` | `#E9C46A` | Highlights only ("Popular", today in the planner), with dark text on it. **Never as text:** too light to read on a light background |
 | Savings (leaf) | `#3F7A4F` | `#93C49D` | Savings, "under budget" |
 | Alert (terracotta) | `#B5523B` | `#E07A5F` | Delete, errors, the follow-request badge |

@@ -6,7 +6,7 @@
 
 The app plans a household's week, works out the grocery list, and shows what it costs: per serving, at the checkout, against a weekly budget, and against eating out.
 
-**What makes it different: social around cost.** Budget meal planners are common, and so are recipe-sharing apps. Few combine them. Here, people share whole **priced weeks** ("our $62 week for a family of 4") that others can copy into their own plan, rescaled and re-costed for their household, and the prices users enter combine into **community prices** that make everyone's costs more accurate. Positioning: *see what real people actually spend to eat well, and copy their weeks.*
+**What makes it different: social around cost.** Budget meal planners are common, and so are recipe-sharing apps. Few combine them. Here, people share whole **priced weeks** ("our $62 week for a family of 4") that others can copy into their own plan, adjusted and re-costed for their household, and the prices users enter combine into **community prices** that make everyone's costs more accurate. Positioning: *see what real people actually spend to eat well, and copy their weeks.*
 
 The app must be useful to someone with no friends on it (budget, costs and suggestions work alone); social multiplies that value rather than being it.
 
@@ -21,7 +21,7 @@ The app must be useful to someone with no friends on it (budget, costs and sugge
 | Area | What | Status |
 |---|---|---|
 | Accounts | Sign up, sign in, sign out, delete account | Built (API) |
-| Recipes | Browse, search, recipe detail with servings | Built (API) |
+| Recipes | Browse, search, recipe detail | Built (API) |
 | Plan | Week view, add to plan, copy a week | Built (API) |
 | Grocery lists | Preview, save, check off while shopping | Built (API) |
 | Costs | Seeded US price estimates with package sizes; cost per serving; checkout cost; weekly budget; savings against eating out | Phase 5 |
@@ -39,6 +39,8 @@ The app must be useful to someone with no friends on it (budget, costs and sugge
 - 2026-11-13, **theme:** a fantasy tavern feel at "themed world, plain navigation" level (see [BRAND.md](BRAND.md)). The name, logo, voice and a few brand nouns are in the MVP; illustrations, quests and a deeper theme come after it. No change to the MVP's scope.
 - 2026-11-23, **manual grocery items:** taken out of the MVP. They don't help a household see what its week costs, and items like paper towels have no catalog price, which would complicate Phase 5. Adding them is already built ([#62](https://github.com/ycorredius/foodie-friends/pull/62)) and stays; editing and deleting them are parked (see [THINGS_TO_REVIEW.md](THINGS_TO_REVIEW.md)).
 
+- 2026-12-22, **whole batches:** meals are planned in whole batches of a recipe instead of being scaled to exact servings. It fits in the MVP and removes work: the recipe screen no longer needs a servings stepper. Half batches default to after the MVP.
+
 ## Decisions
 
 - **The app is called Kettle & Coin** (chosen 2026-11-13, pending app store, domain and trademark checks), with a fantasy tavern feel and a community called the Hearthguild (see [BRAND.md](BRAND.md)). The Rails app's internal name (`FoodieFriends`) and this repo's name stay as they are.
@@ -55,7 +57,8 @@ The app must be useful to someone with no friends on it (budget, costs and sugge
 - **Following, with private profiles.** Profiles are public or private. Following a public user takes effect immediately; following a private user sends a follow request they approve or decline.
 - **Recipe visibility.** A recipe is visible to everyone if its author is public, to approved followers if the author is private, and always to its author. Each recipe can also be marked "only me" for drafts and personal recipes.
 - **Households.** Every user gets a household of one at sign-up. Meal plans and grocery lists belong to the household from the start, so inviting family members later doesn't change how data is stored.
-- **Units are a user preference.** Users choose `us_customary` (default) or `metric`. Recipes store quantities as the author wrote them; the server scales and converts weight and volume for each reader. Count units ("2 eggs") are never converted.
+- **Recipes are cooked in whole batches** (2026-12-22, replacing scaling to exact servings). Scaling asked for amounts nobody cooks with (⅓ can, 0.3 egg), and the written steps didn't match. A planned meal says how many times to make the recipe, defaulting to enough to feed the household; grocery lists buy for those batches, and extra servings are leftovers.
+- **Units are a user preference.** Users choose `us_customary` (default) or `metric`. Recipes store quantities as the author wrote them; the server converts weight and volume for each reader. Count units ("2 eggs") are never converted.
 - **Lists use keyset pagination** via the Pagy gem (`page` token in, `next_page` out), which suits infinite scroll on mobile.
 - **External services wait for the MVP launch** (changed 2026-11-13; previously they waited for a web app). No hosting provider, cloud file storage or email provider has been chosen. Until launch, photos are stored on local disk through Active Storage (switching to cloud storage later is a configuration change), and password-reset emails aren't sent in production.
 - **Account deletion is deactivation first.** Deleting an account deactivates it; signing in within 30 days reactivates it, and after that it's deleted permanently.
@@ -69,7 +72,7 @@ The app must be useful to someone with no friends on it (budget, costs and sugge
 | **RecipeIngredient** | Quantity + unit + ingredient + note, in order |
 | **Follow** | Follower → followed, with status `pending` or `accepted` |
 | **Household** | Owns meal plans and grocery lists; has members and a size |
-| **PlannedMeal** | A recipe on a date and meal slot for a household, with servings; a week is a date range, starting on the user's chosen day |
+| **PlannedMeal** | A recipe on a date and meal slot for a household, in whole batches; a week is a date range, starting on the user's chosen day |
 | **GroceryList / GroceryItem** | Generated from a meal plan plus manual items; checked off while shopping |
 | **Price estimate** (planned) | Seeded US average price for an ingredient, with a typical package size, its source and date |
 | **IngredientPrice** (planned) | What a household paid for an ingredient and package size; overrides the estimate for that household |
@@ -106,7 +109,7 @@ Built-in Rails authentication shared by web and API (hashed bearer tokens, 30-da
 ### Phase 3: Meal planning
 
 - [x] Household of one created at sign-up; household name and size
-- [x] Weekly planner: days × breakfast/lunch/dinner/snack, several recipes per slot; servings default to the household size; week start is a user setting (Sunday or Monday)
+- [x] Weekly planner: days × breakfast/lunch/dinner/snack, several recipes per slot; planned in whole batches, defaulting to enough for the household; week start is a user setting (Sunday or Monday)
 - [x] Copy last week's (or any week's) plan, refusing to overwrite unless asked
 - [x] Save a week as a reusable plan template; list, view and delete templates
 - [x] Apply a template to a week (plan a whole week in one request)
@@ -124,7 +127,7 @@ Built-in Rails authentication shared by web and API (hashed bearer tokens, 30-da
 The core of the refocused app.
 
 - **MVP** Seeded US average price estimates, with a typical package size, for every catalog ingredient (the seeds spec checks none is missing)
-- **MVP** Cost per recipe and per serving in recipe responses, scaled to the servings asked for, marked as estimated, and partial when an ingredient has no price
+- **MVP** Cost per recipe and per serving in recipe responses, marked as estimated, and partial when an ingredient has no price
 - **MVP** A "Where our prices come from" page in the app, listing the sources and their dates
 - **MVP** Grocery list checkout cost (whole packages) and per-item prices
 - **MVP** Weekly budget on the household; the week's planned cost against it
@@ -138,7 +141,7 @@ The core of the refocused app.
 The social twist, moved ahead of suggestions (2026-11-13): it needs costs and the plan templates that already exist, not a large user base. Shared weeks are also suggestions picked by people, so they make the app useful before any suggestion algorithm exists.
 
 - **MVP** Share a week: publish a week's plan (built on plan templates) with its total and cost per serving, but never your budget or spending. Visible to followers or everyone, like recipes
-- **MVP** Copy a shared week into your own plan in one step, rescaled to your household size and re-costed, with the same no-overwrite rule as templates
+- **MVP** Copy a shared week into your own plan in one step, in enough whole batches for your household and re-costed, with the same no-overwrite rule as templates
 - **MVP** Browse shared weeks in Explore by total cost and household size
 - **MVP** Starter weeks from the kitchen account, clearly labelled, so there's something to copy on day one
 - **MVP** About 50 cheap seeded starter recipes, so the starter weeks have variety

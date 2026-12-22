@@ -8,8 +8,8 @@ RSpec.describe "API meal planning", type: :request do
   # Sunday 2026-11-01 through Saturday 2026-11-07.
   let(:sunday) { Date.new(2026, 11, 1) }
 
-  def plan(date, slot = :dinner, recipe: self.recipe, servings: 2)
-    household.planned_meals.create!(recipe: recipe, date: date, meal_slot: slot, servings: servings)
+  def plan(date, slot = :dinner, recipe: self.recipe, batches: 2)
+    household.planned_meals.create!(recipe: recipe, date: date, meal_slot: slot, batches: batches)
   end
 
   def meal_dates
@@ -71,7 +71,7 @@ RSpec.describe "API meal planning", type: :request do
     end
 
     it "only shows the user's own household" do
-      create(:user).household.planned_meals.create!(recipe: recipe, date: sunday, meal_slot: :dinner, servings: 1)
+      create(:user).household.planned_meals.create!(recipe: recipe, date: sunday, meal_slot: :dinner, batches: 1)
       get api_v1_meal_plan_path("2026-11-01"), headers: headers
       expect(response.parsed_body["planned_meals"]).to eq([])
     end
@@ -83,13 +83,13 @@ RSpec.describe "API meal planning", type: :request do
   end
 
   describe "planned meals" do
-    it "adds a meal with servings defaulting to the household size" do
-      household.update!(size: 4)
+    it "adds a meal with enough whole batches to feed the household by default" do
+      household.update!(size: 5) # the recipe makes 4
       post api_v1_planned_meals_path, headers: headers, as: :json,
         params: {planned_meal: {recipe_id: recipe.id, date: "2026-11-03", meal_slot: "dinner"}}
 
       expect(response).to have_http_status(:created)
-      expect(response.parsed_body).to include("date" => "2026-11-03", "meal_slot" => "dinner", "servings" => 4, "unavailable" => false)
+      expect(response.parsed_body).to include("date" => "2026-11-03", "meal_slot" => "dinner", "batches" => 2, "unavailable" => false)
     end
 
     it "allows several recipes in one slot" do
@@ -136,29 +136,29 @@ RSpec.describe "API meal planning", type: :request do
 
     it "requires lock_version to edit" do
       meal = plan(sunday)
-      patch api_v1_planned_meal_path(meal), params: {planned_meal: {servings: 6}}, headers: headers, as: :json
+      patch api_v1_planned_meal_path(meal), params: {planned_meal: {batches: 6}}, headers: headers, as: :json
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(meal.reload.servings).to eq(2)
+      expect(meal.reload.batches).to eq(2)
     end
 
     it "rejects an edit based on a stale version with the current state" do
       meal = plan(sunday)
       stale_version = meal.lock_version
-      meal.update!(servings: 5)
+      meal.update!(batches: 5)
 
       patch api_v1_planned_meal_path(meal), headers: headers, as: :json,
         params: {planned_meal: {date: "2026-11-05", lock_version: stale_version}}
 
       expect(response).to have_http_status(:conflict)
-      expect(response.parsed_body["planned_meal"]).to include("date" => "2026-11-01", "servings" => 5, "lock_version" => stale_version + 1)
+      expect(response.parsed_body["planned_meal"]).to include("date" => "2026-11-01", "batches" => 5, "lock_version" => stale_version + 1)
       expect(meal.reload.date).to eq(sunday)
     end
 
     it "moves, resizes and removes a meal" do
       meal = plan(sunday)
       patch api_v1_planned_meal_path(meal), headers: headers, as: :json,
-        params: {planned_meal: {date: "2026-11-05", meal_slot: "lunch", servings: 6, lock_version: meal.lock_version}}
-      expect(response.parsed_body).to include("date" => "2026-11-05", "meal_slot" => "lunch", "servings" => 6,
+        params: {planned_meal: {date: "2026-11-05", meal_slot: "lunch", batches: 6, lock_version: meal.lock_version}}
+      expect(response.parsed_body).to include("date" => "2026-11-05", "meal_slot" => "lunch", "batches" => 6,
         "lock_version" => meal.lock_version + 1)
 
       delete api_v1_planned_meal_path(meal), headers: headers
@@ -167,7 +167,7 @@ RSpec.describe "API meal planning", type: :request do
     end
 
     it "can't change another household's meals" do
-      other = create(:user).household.planned_meals.create!(recipe: recipe, date: sunday, meal_slot: :dinner, servings: 1)
+      other = create(:user).household.planned_meals.create!(recipe: recipe, date: sunday, meal_slot: :dinner, batches: 1)
       delete api_v1_planned_meal_path(other), headers: headers
       expect(response).to have_http_status(:not_found)
     end
@@ -183,13 +183,13 @@ RSpec.describe "API meal planning", type: :request do
     let(:next_week) { "2026-11-10" }
 
     it "copies the previous week onto the same weekdays" do
-      plan(sunday, :dinner, servings: 3)
+      plan(sunday, :dinner, batches: 3)
       plan(sunday + 3.days, :lunch)
 
       post api_v1_copy_meal_plan_path(next_week), headers: headers
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body["planned_meals"].map { |m| [m["date"], m["meal_slot"], m["servings"]] })
+      expect(response.parsed_body["planned_meals"].map { |m| [m["date"], m["meal_slot"], m["batches"]] })
         .to eq([["2026-11-08", "dinner", 3], ["2026-11-11", "lunch", 2]])
       expect(household.planned_meals.count).to eq(4)
     end

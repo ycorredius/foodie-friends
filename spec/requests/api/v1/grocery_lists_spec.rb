@@ -18,8 +18,8 @@ RSpec.describe "API saved grocery lists", type: :request do
     end
   end
 
-  def plan(recipe, date = sunday, servings: 4)
-    household.planned_meals.create!(recipe: recipe, date: date, meal_slot: :dinner, servings: servings)
+  def plan(recipe, date = sunday, batches: 1)
+    household.planned_meals.create!(recipe: recipe, date: date, meal_slot: :dinner, batches: batches)
   end
 
   def create_list(**params)
@@ -38,7 +38,7 @@ RSpec.describe "API saved grocery lists", type: :request do
   describe "POST /api/v1/grocery_lists" do
     it "saves the list worked out from the plan" do
       soup = recipe_with(["milk", 1, "cup"], ["onion", 1, "each"])
-      plan(soup, servings: 8)
+      plan(soup, batches: 2)
       plan(recipe_with(["milk", 4, "tbsp"]), sunday + 1.day)
 
       list = create_list(name: "Big shop")
@@ -104,7 +104,7 @@ RSpec.describe "API saved grocery lists", type: :request do
     it "is a snapshot: later plan changes don't change it" do
       meal = plan(recipe_with(["onion", 1, "each"]))
       list = create_list
-      meal.update!(servings: 8)
+      meal.update!(batches: 2)
       plan(recipe_with(["leek", 1, "each"]), sunday + 1.day)
 
       get api_v1_grocery_list_path(list), headers: headers

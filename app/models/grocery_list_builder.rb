@@ -2,7 +2,7 @@
 # dates, as unsaved GroceryListItems: GET /grocery_lists/preview shows them and
 # GroceryList.generate saves them.
 #
-# Each recipe's ingredient lines are scaled to the meal's servings, then lines
+# Each recipe's ingredient lines are multiplied by the meal's batches, then lines
 # for the same ingredient are added up with Unit.sum. Each item lists the
 # recipes that need it. Meals whose recipe the user can no longer see are left
 # out and counted in unavailable_meals_count.
@@ -17,9 +17,8 @@ class GroceryListBuilder
 
   def items
     lines = visible_meals.flat_map do |meal|
-      factor = BigDecimal(meal.servings) / meal.recipe.servings
       meal.recipe.recipe_ingredients.map do |line|
-        [line, meal.recipe_id, Unit::Amount.new(line.quantity && line.quantity * factor, line.unit)]
+        [line, meal.recipe_id, Unit::Amount.new(line.quantity && line.quantity * meal.batches, line.unit)]
       end
     end
 

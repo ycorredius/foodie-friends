@@ -11,7 +11,7 @@ class PlanTemplate < ApplicationRecord
   def self.build_from(household:, user:, dates:, name:)
     new(household: household, name: name).tap do |template|
       household.planned_meals.between(dates).where(recipe_id: Recipe.visible_to(user).select(:id)).each do |meal|
-        template.meals.build(recipe_id: meal.recipe_id, wday: meal.date.wday, meal_slot: meal.meal_slot, servings: meal.servings)
+        template.meals.build(recipe_id: meal.recipe_id, wday: meal.date.wday, meal_slot: meal.meal_slot, batches: meal.batches)
       end
     end
   end

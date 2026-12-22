@@ -17,16 +17,15 @@ class Api::V1::RecipesController < Api::V1::BaseController
     @recipes = search.popular? ? paginate_by_page(scope) : paginate(scope)
   end
 
-  # Pass `servings` to scale ingredient quantities.
+  # Quantities are as written; pass `batches` to multiply them by a whole number.
   def show
     @recipe = Recipe.visible_to(Current.user).includes(:user, recipe_ingredients: :ingredient).with_attached_photo.find(params[:id])
-    @servings = requested_servings || @recipe.servings
+    @batches = requested_batches
   end
 
   def create
     @recipe = Current.user.recipes.new(recipe_params)
     if @recipe.save
-      @servings = @recipe.servings
       render :show, status: :created
     else
       render_errors
@@ -36,7 +35,6 @@ class Api::V1::RecipesController < Api::V1::BaseController
   # Sending `ingredients` replaces all of the recipe's ingredient lines.
   def update
     if @recipe.update(recipe_params)
-      @servings = @recipe.servings
       render :show
     else
       render_errors
@@ -76,9 +74,9 @@ class Api::V1::RecipesController < Api::V1::BaseController
     blob
   end
 
-  # Invalid values are ignored; out-of-range values are clamped to what a recipe allows.
-  def requested_servings
-    Integer(params[:servings], exception: false)&.clamp(1, 100) if params[:servings].present?
+  # Invalid values are ignored; out-of-range values are clamped to what a planned meal allows.
+  def requested_batches
+    Integer(params[:batches], exception: false)&.clamp(1, 100) if params[:batches].present?
   end
 
   def render_errors

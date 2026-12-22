@@ -46,7 +46,7 @@ List endpoints return newest first unless noted, 20 items by default. Pass `limi
 | `GET` | `/api/v1/me/saved_recipes` | ✓ | Your saved recipes, most recently saved first; ones that became hidden from you are left out. Returns `{recipes, next_page}`. |
 | `POST` | `/api/v1/recipes/:id/fork` | ✓ | Copy a recipe you can see into your recipes, as `only_me`, to adapt it. The photo isn't copied. Returns the new recipe, with `forked_from`. |
 | `GET` | `/api/v1/feed` | ✓ | Public recipes from people you follow (not your own). Returns `{recipes, next_page}`. |
-| `GET` | `/api/v1/recipes/:id` | ✓ | A recipe with steps and ingredients. Optional `servings` scales quantities. |
+| `GET` | `/api/v1/recipes/:id` | ✓ | A recipe with steps and ingredients. Quantities are for the recipe as written; optional `batches` (a whole number) multiplies them. |
 | `POST` | `/api/v1/recipes` | ✓ | Create. Body below. |
 | `PATCH` | `/api/v1/recipes/:id` | ✓ | Update your recipe. Sending `ingredients` replaces all ingredient lines. |
 | `DELETE` | `/api/v1/recipes/:id` | ✓ | Delete your recipe. |
@@ -63,12 +63,12 @@ List endpoints return newest first unless noted, 20 items by default. Pass `limi
 | `PATCH` | `/api/v1/household` | ✓ | Update `{household: {name, size}}` (size 1–20). |
 | `GET` | `/api/v1/meal_plans/:date` | ✓ | The planner week containing `:date` (`YYYY-MM-DD`): `{week_start, week_end, planned_meals}`. |
 | `POST` | `/api/v1/meal_plans/:date/copy` | ✓ | Copy another week's meals into this week, on the same weekdays. Optional `from` (a date in the source week; default the previous week) and `replace`. Returns `409` if this week already has meals, unless `replace: true`. Recipes you can no longer see aren't copied. |
-| `POST` | `/api/v1/planned_meals` | ✓ | Plan a meal: `{planned_meal: {recipe_id, date, meal_slot, servings}}`. `meal_slot` is breakfast, lunch, dinner or snack; `servings` defaults to the household size. A slot can hold several recipes. Each recipe can be planned once per date and slot; adding it again returns the existing meal (`200`). |
-| `PATCH` | `/api/v1/planned_meals/:id` | ✓ | Move or resize: `{planned_meal: {date, meal_slot, servings, lock_version}}`. `lock_version` is required: send the value from the meal you last loaded. If the meal changed since, returns `409` with `{error, planned_meal}` showing its current state. |
+| `POST` | `/api/v1/planned_meals` | ✓ | Plan a meal: `{planned_meal: {recipe_id, date, meal_slot, batches}}`. `meal_slot` is breakfast, lunch, dinner or snack; `batches` is how many times to make the whole recipe, and defaults to enough to feed the household. A slot can hold several recipes. Each recipe can be planned once per date and slot; adding it again returns the existing meal (`200`). |
+| `PATCH` | `/api/v1/planned_meals/:id` | ✓ | Move or resize: `{planned_meal: {date, meal_slot, batches, lock_version}}`. `lock_version` is required: send the value from the meal you last loaded. If the meal changed since, returns `409` with `{error, planned_meal}` showing its current state. |
 | `DELETE` | `/api/v1/planned_meals/:id` | ✓ | Remove a planned meal. |
 | `POST` | `/api/v1/plan_templates` | ✓ | Save the week containing `date` as a reusable template: `{plan_template: {name, date}}`. Meals are stored by weekday; recipes you can no longer see are left out. `422` if the week has no meals or the name is taken. |
 | `GET` | `/api/v1/plan_templates` | ✓ | Your household's templates, newest first: `{plan_templates: [{id, name, meals_count, created_at}], next_page}`. |
-| `GET` | `/api/v1/plan_templates/:id` | ✓ | A template with `meals: [{id, weekday, meal_slot, servings, unavailable, recipe}]`. |
+| `GET` | `/api/v1/plan_templates/:id` | ✓ | A template with `meals: [{id, weekday, meal_slot, batches, unavailable, recipe}]`. |
 | `DELETE` | `/api/v1/plan_templates/:id` | ✓ | Delete a template. |
 | `POST` | `/api/v1/meal_plans/:date/apply_template` | ✓ | Plan the week containing `:date` from a template: `{plan_template_id, replace}`. Each meal goes on the day with its weekday. Returns the week plus `skipped_meals_count` (template recipes you can no longer see, which are left out). `409` if the week already has meals, unless `replace: true`; `422` if none of the template's recipes are visible. |
 | `POST` | `/api/v1/direct_uploads` | ✓ | Start a photo upload. Body: `{blob: {filename, byte_size, checksum, content_type}}`. Returns `{signed_id, direct_upload: {url, headers}}`. Rate limited. |
@@ -101,12 +101,12 @@ List endpoints return newest first unless noted, 20 items by default. Pass `limi
 
   Invalid values return `422`. Results are newest first.
 - `unit`: g, kg, oz, lb, ml, l, tsp, tbsp, fl_oz, cup, pint, quart, gallon, or a count unit (each, clove, slice, can, package, bunch, sprig, stick, pinch, dash). Quantity and unit may both be omitted.
-- Responses convert weights and volumes to the reader's `unit_system` and scale to the requested `servings`; each ingredient's `original` holds the amount as written. Count units are scaled but never converted.
+- Responses convert weights and volumes to the reader's `unit_system` and multiply them by the requested `batches`; each ingredient's `original` holds the amount as written. Count units are multiplied but never converted.
 - Validation errors return `422` with `{errors: {field: [messages]}}`; ingredient errors are keyed by position, e.g. `ingredients[1].unit`.
 
 ### Meal planning
 
-Each planned meal is `{id, date, meal_slot, servings, lock_version, unavailable, recipe}`. If a planned recipe becomes hidden from you, the meal stays in your plan with `recipe: null` and `unavailable: true`; if the recipe is deleted, the meal is removed.
+Each planned meal is `{id, date, meal_slot, batches, lock_version, unavailable, recipe}`. It makes `batches` × `recipe.servings` servings. If a planned recipe becomes hidden from you, the meal stays in your plan with `recipe: null` and `unavailable: true`; if the recipe is deleted, the meal is removed.
 
 ### Photos
 
