@@ -40,6 +40,7 @@ module Authentication
   end
 
   def start_new_session_for(user)
+    reset_browser_session
     user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
       Current.session = session
       cookies.signed.permanent[:session_id] = {value: session.id, httponly: true, same_site: :lax}
@@ -49,5 +50,15 @@ module Authentication
   def terminate_session
     Current.session.destroy
     cookies.delete(:session_id)
+    reset_session
+  end
+
+  # Drops everything stored before sign-in, including the CSRF token, so nothing
+  # planted in or read from the signed-out session works afterwards. Only the
+  # page the user was trying to reach is kept.
+  def reset_browser_session
+    return_to = session[:return_to_after_authenticating]
+    reset_session
+    session[:return_to_after_authenticating] = return_to if return_to
   end
 end
