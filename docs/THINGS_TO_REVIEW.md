@@ -183,3 +183,21 @@ Together these stop accidental overwrites. Every member of a household still has
 - Should grocery lists, costs and shared priced weeks treat sides differently (for example "cost per dinner" including its sides)?
 
 **Revisit when:** after the MVP, or sooner if testers find "two dinners" confusing. Also before costs per meal (Phase 5), since a meal's cost may need to include its sides.
+
+## Editing and deleting manual grocery items
+
+**Decided:** 2026-11-23, after adding manual items to saved grocery lists ([#62](https://github.com/ycorredius/foodie-friends/pull/62)). Stop there: manual items can be added, and like any item they can be marked bought or have, but they can't be edited or deleted. Manual items are out of the MVP (see the MVP checks in [ROADMAP.md](ROADMAP.md)).
+
+**Why:** manual items don't help a household see what its week costs, which is what the MVP is about, and building more around them felt like scope creep. Adding them was already built and small, so it stays.
+
+**Design worked out, if we pick it up**
+- `PATCH /api/v1/grocery_lists/:id/items/:item_id` lets manual items change name, quantity, unit and category; generated items still change only `status` and answer `422` ("can only be changed on manual items") for anything else, rather than ignoring it.
+- Quantity and unit are replaced together: sending either replaces the amount, `quantity` alone is a plain count, `quantity: null` clears it.
+- Renaming re-links the matching catalog ingredient (never creating one) but keeps the current category, since the household may have picked it.
+- `DELETE` works for manual items only (`204`); generated items answer `422`, and are skipped by marking them `have`.
+
+**Open ideas**
+- Do manual items need a price at all? Items like paper towels have no catalog price, so checkout cost (Phase 5) would leave them out or need a household-entered price.
+- Until edit and delete exist, a mistyped manual item can only be marked `have`. Is that enough?
+
+**Revisit when:** testers ask to fix or remove a manual item, or when household prices (after the MVP) make manual items worth pricing.

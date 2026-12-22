@@ -23,7 +23,7 @@ The app must be useful to someone with no friends on it (budget, costs and sugge
 | Accounts | Sign up, sign in, sign out, delete account | Built (API) |
 | Recipes | Browse, search, recipe detail with servings | Built (API) |
 | Plan | Week view, add to plan, copy a week | Built (API) |
-| Grocery lists | Preview, save, check off while shopping, **manual items** | Built (API), except manual items |
+| Grocery lists | Preview, save, check off while shopping | Built (API) |
 | Costs | Seeded US price estimates with package sizes; cost per serving; checkout cost; weekly budget; savings against eating out | Phase 5 |
 | Shared weeks | Share a week; browse by price and household size; copy, re-costed for your household; seeded starter weeks | Phase 6 |
 | Starter content | About 50 cheap seed recipes, so weeks are worth copying | Phase 6 |
@@ -31,12 +31,13 @@ The app must be useful to someone with no friends on it (budget, costs and sugge
 | Brand | Name (Kettle & Coin), logo, the Sage & Slate palette, and the Innkeeper's voice in the app's wording, with plain navigation ([BRAND.md](BRAND.md)) | Decided; built with the app |
 | Launch | Final name checks; hosting with HTTPS; password-reset emails; an Android release | Phase 7 |
 
-**After the MVP:** regenerating lists when the plan changes; a household's own prices; community prices and regional adjustment; ordering from grocery stores; preferences, allergies and suggestions; follows, profiles and the Following view in the mobile app; social proof and challenges; creating and editing recipes in the mobile app; meal prep; household sharing; iOS.
+**After the MVP:** regenerating lists when the plan changes; editing and deleting manual grocery items; a household's own prices; community prices and regional adjustment; ordering from grocery stores; preferences, allergies and suggestions; follows, profiles and the Following view in the mobile app; social proof and challenges; creating and editing recipes in the mobile app; meal prep; household sharing; iOS.
 
 **Keeping the scope settled:** every product decision ends with an MVP check: it fits in the MVP, it belongs after the MVP, or the MVP is deliberately redefined here (with the date and reason). New ideas default to after the MVP and are parked in [THINGS_TO_REVIEW.md](THINGS_TO_REVIEW.md) or the later phases.
 
 **MVP checks recorded:**
 - 2026-11-13, **theme:** a fantasy tavern feel at "themed world, plain navigation" level (see [BRAND.md](BRAND.md)). The name, logo, voice and a few brand nouns are in the MVP; illustrations, quests and a deeper theme come after it. No change to the MVP's scope.
+- 2026-11-23, **manual grocery items:** taken out of the MVP. They don't help a household see what its week costs, and items like paper towels have no catalog price, which would complicate Phase 5. Adding them is already built ([#62](https://github.com/ycorredius/foodie-friends/pull/62)) and stays; editing and deleting them are parked (see [THINGS_TO_REVIEW.md](THINGS_TO_REVIEW.md)).
 
 ## Decisions
 
@@ -112,7 +113,8 @@ Built-in Rails authentication shared by web and API (hashed bearer tokens, 30-da
 
 - [x] Generate a list from a meal plan: combine the same ingredient across recipes (converting units where possible), group by store section, show which recipes need each item ([#45](https://github.com/ycorredius/foodie-friends/pull/45))
 - [x] Save lists; mark items bought or already had ([#46](https://github.com/ycorredius/foodie-friends/pull/46))
-- [ ] **MVP** Manual items
+- [x] Add manual items to a saved list ([#62](https://github.com/ycorredius/foodie-friends/pull/62))
+- [ ] Edit and delete manual items (parked, see [THINGS_TO_REVIEW.md](THINGS_TO_REVIEW.md))
 - [ ] "Plan changed" flag and regenerate
 
 ### Phase 5: Costs and budgets
