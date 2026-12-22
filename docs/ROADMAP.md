@@ -44,6 +44,8 @@ The app must be useful to someone with no friends on it (budget, costs and sugge
 - **The app is called Kettle & Coin** (chosen 2026-11-13, pending app store, domain and trademark checks), with a fantasy tavern feel and a community called the Hearthguild (see [BRAND.md](BRAND.md)). The Rails app's internal name (`FoodieFriends`) and this repo's name stay as they are.
 - **US-focused.** Prices, price data, stores and units default to the US.
 - **Prices come in layers.** Seeded US average estimates for every catalog ingredient, so costs show from day one, labelled as estimates. A household's own prices override them. Later, community prices (Phase 9) sit between the two, and store prices (grocer APIs such as Kroger's) may follow. Every cost the API returns says whether it's an estimate and how much of it is missing.
+- **Estimates are always shown as estimates** (2026-12-22). They only need to be believable, not exact: prices vary by store, brand, region and week. Every estimated cost is labelled "estimated", missing prices are admitted, and the app lists its price sources with their dates.
+- **Price sources** (2026-12-22): [BLS average prices](https://www.bls.gov/cpi/factsheets/average-prices.htm) first, then [USDA ERS fruit and vegetable prices](https://www.ers.usda.gov/data-products/fruit-and-vegetable-prices), then typical shelf prices we enter ourselves for the rest (mostly pantry items and spices). They're kept in a seed file, so the MVP needs no price API; each estimate records its source and date so live updates can be added later. Not used: Spoonacular (its terms don't allow storing prices) and USDA AMS retail reports (advertised specials, which would make a normal shop look too cheap).
 - **Two costs, both shown.** *Cost per serving* counts only what a recipe uses: the "this dinner was $2.10 a plate" number. *Checkout cost* counts whole packages, because you can't buy half an onion; it's what a grocery list costs at the store.
 - **Allergies are a strict filter on ingredient data,** never on tags: a suggestion must never contain an allergen the household has listed.
 - **Spending stays private.** What can be shared: cost per serving and a shared week's plan total. What is never shown to others: a household's budget, what it spent, or its individual prices. Sharing a week is opt-in and follows the same visibility rules as recipes. Community prices are anonymous averages, published for a region only once enough households have reported a price that no one's purchases can be picked out.
@@ -123,10 +125,12 @@ The core of the refocused app.
 
 - **MVP** Seeded US average price estimates, with a typical package size, for every catalog ingredient (the seeds spec checks none is missing)
 - **MVP** Cost per recipe and per serving in recipe responses, scaled to the servings asked for, marked as estimated, and partial when an ingredient has no price
+- **MVP** A "Where our prices come from" page in the app, listing the sources and their dates
 - **MVP** Grocery list checkout cost (whole packages) and per-item prices
 - **MVP** Weekly budget on the household; the week's planned cost against it
 - **MVP** Savings against eating out: an adjustable average takeout price per serving
 - Household prices: record what you paid, e.g. while checking off a grocery item; they override estimates for that household
+- Monthly job that updates estimates from the BLS API
 - Explore filters and sorting by cost per serving
 
 ### Phase 6: Shared priced weeks
