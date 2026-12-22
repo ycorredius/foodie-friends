@@ -1,4 +1,9 @@
 Rails.application.routes.draw do
+  # Close Active Storage's built-in upload endpoint, which needs no sign-in and
+  # skips our type, size and rate limits. Uploads go through
+  # Api::V1::DirectUploadsController. App routes match before the engine's.
+  post "/rails/active_storage/direct_uploads", to: ->(_env) { [404, {}, []] }
+
   resource :session
   resources :passwords, param: :token
   resource :registration, only: %i[new create]
