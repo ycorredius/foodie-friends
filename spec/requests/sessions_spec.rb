@@ -20,6 +20,12 @@ RSpec.describe "Sessions", type: :request do
     expect(response.body).to include(user.email_address)
   end
 
+  it "returns to the page that asked for sign-in" do
+    get root_path(from: "bookmark")
+    sign_in
+    expect(response).to redirect_to(root_url(from: "bookmark"))
+  end
+
   it "rejects a wrong password" do
     sign_in(password: "wrong-password")
     expect(response).to redirect_to(new_session_path)
