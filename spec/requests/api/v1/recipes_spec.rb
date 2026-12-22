@@ -67,17 +67,17 @@ RSpec.describe "API recipes", type: :request do
       expect(flour).to include("quantity" => 473.0, "unit" => "ml", "original" => {"quantity" => 2.0, "unit" => "cup"})
     end
 
-    it "scales quantities to the requested servings" do
-      get api_v1_recipe_path(recipe, servings: 6), headers: headers
+    it "multiplies quantities by the requested batches" do
+      get api_v1_recipe_path(recipe, batches: 2), headers: headers
 
       body = response.parsed_body
-      expect(body).to include("servings" => 6, "recipe_servings" => 4)
-      expect(body["ingredients"].map { |i| [i["quantity"], i["unit"]] }).to eq([[3.0, "cup"], [3.0, "each"]])
+      expect(body).to include("servings" => 4, "batches" => 2)
+      expect(body["ingredients"].map { |i| [i["quantity"], i["unit"]] }).to eq([[4.0, "cup"], [4.0, "each"]])
     end
 
-    it "ignores an invalid servings value" do
-      get api_v1_recipe_path(recipe, servings: "lots"), headers: headers
-      expect(response.parsed_body["servings"]).to eq(4)
+    it "ignores an invalid batches value" do
+      get api_v1_recipe_path(recipe, batches: "lots"), headers: headers
+      expect(response.parsed_body["batches"]).to eq(1)
     end
 
     it "hides another user's only-me recipe" do

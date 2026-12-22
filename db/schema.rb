@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -110,9 +110,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_160000) do
     t.bigint "recipe_id", null: false
     t.integer "wday", null: false
     t.integer "meal_slot", null: false
-    t.integer "servings", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "batches", null: false
     t.index ["plan_template_id", "wday", "meal_slot", "recipe_id"], name: "index_plan_template_meals_once_per_slot", unique: true
     t.index ["plan_template_id"], name: "index_plan_template_meals_on_plan_template_id"
     t.index ["recipe_id"], name: "index_plan_template_meals_on_recipe_id"
@@ -132,10 +132,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_160000) do
     t.bigint "recipe_id", null: false
     t.date "date", null: false
     t.integer "meal_slot", null: false
-    t.integer "servings", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "lock_version", default: 0, null: false
+    t.integer "batches", null: false
     t.index ["household_id", "date", "meal_slot", "recipe_id"], name: "index_planned_meals_once_per_slot", unique: true
     t.index ["household_id", "date"], name: "index_planned_meals_on_household_id_and_date"
     t.index ["household_id"], name: "index_planned_meals_on_household_id"

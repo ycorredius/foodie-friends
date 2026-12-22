@@ -21,7 +21,7 @@ class Api::V1::MealPlansController < Api::V1::BaseController
     offset = @week.first - source.first
     replace_week do
       household.planned_meals.where(date: source, recipe_id: Recipe.visible_to(Current.user).select(:id)).find_each do |meal|
-        household.planned_meals.create!(recipe_id: meal.recipe_id, meal_slot: meal.meal_slot, servings: meal.servings,
+        household.planned_meals.create!(recipe_id: meal.recipe_id, meal_slot: meal.meal_slot, batches: meal.batches,
           date: meal.date + offset)
       end
     end
@@ -42,7 +42,7 @@ class Api::V1::MealPlansController < Api::V1::BaseController
     dates_by_wday = @week.index_by(&:wday)
     replace_week do
       meals.each do |meal|
-        household.planned_meals.create!(recipe_id: meal.recipe_id, meal_slot: meal.meal_slot, servings: meal.servings,
+        household.planned_meals.create!(recipe_id: meal.recipe_id, meal_slot: meal.meal_slot, batches: meal.batches,
           date: dates_by_wday.fetch(meal.wday))
       end
     end

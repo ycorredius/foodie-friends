@@ -1,6 +1,6 @@
-# Quantities are scaled to @servings and converted to the reader's unit system;
+# Quantities are multiplied by @batches (default 1) and converted to the reader's unit system;
 # `original` is the amount as the author wrote it.
-factor = BigDecimal(@servings) / @recipe.servings
+batches = @batches || 1
 
 @saved_recipe_ids = Current.user.saved_recipes.where(recipe: @recipe).pluck(:recipe_id).to_set
 
@@ -17,11 +17,10 @@ if source && Recipe.visible_to(Current.user).exists?(source.id)
 else
   json.forked_from nil
 end
-json.servings @servings
-json.recipe_servings @recipe.servings
+json.batches batches
 json.steps @recipe.steps
 json.ingredients @recipe.recipe_ingredients do |line|
-  amount = line.amount_for(system: Current.user.unit_system, factor: factor)
+  amount = line.amount_for(system: Current.user.unit_system, factor: batches)
   json.name line.name
   json.category line.category
   json.quantity amount.quantity&.to_f

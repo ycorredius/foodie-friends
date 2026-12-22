@@ -8,6 +8,11 @@ class Household < ApplicationRecord
   has_many :grocery_lists, dependent: :destroy
 
   validates :name, presence: true, length: {maximum: 60}
-  # Number of people being fed; the default servings for planned meals.
+  # Number of people being fed; sets the default batches for planned meals.
   validates :size, numericality: {only_integer: true, in: 1..20}
+
+  # The fewest whole batches of a recipe that feed everyone.
+  def batches_for(recipe)
+    size.ceildiv(recipe.servings)
+  end
 end

@@ -5,7 +5,7 @@ visible_ids = Recipe.visible_to(Current.user).where(id: recipe_ids).pluck(:id).t
 
 json.partial! "api/v1/plan_templates/summary", plan_template: @plan_template
 json.meals @plan_template.meals do |meal|
-  json.extract! meal, :id, :weekday, :meal_slot, :servings
+  json.extract! meal, :id, :weekday, :meal_slot, :batches
   json.unavailable !visible_ids.include?(meal.recipe_id)
   if visible_ids.include?(meal.recipe_id)
     json.recipe do

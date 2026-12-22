@@ -8,8 +8,8 @@ RSpec.describe "API plan templates", type: :request do
   # Sunday 2026-11-01 through Saturday 2026-11-07.
   let(:sunday) { Date.new(2026, 11, 1) }
 
-  def plan(date, slot = :dinner, recipe: self.recipe, servings: 2)
-    household.planned_meals.create!(recipe: recipe, date: date, meal_slot: slot, servings: servings)
+  def plan(date, slot = :dinner, recipe: self.recipe, batches: 2)
+    household.planned_meals.create!(recipe: recipe, date: date, meal_slot: slot, batches: batches)
   end
 
   def save_template(name: "Busy week", date: "2026-11-04")
@@ -18,7 +18,7 @@ RSpec.describe "API plan templates", type: :request do
 
   describe "POST /api/v1/plan_templates" do
     it "saves the week's meals by weekday" do
-      plan(sunday, :breakfast, servings: 4)
+      plan(sunday, :breakfast, batches: 4)
       plan(sunday + 3.days, :dinner)
       plan(sunday + 7.days)
 
@@ -27,7 +27,7 @@ RSpec.describe "API plan templates", type: :request do
       expect(response).to have_http_status(:created)
       body = response.parsed_body
       expect(body).to include("name" => "Busy week", "meals_count" => 2)
-      expect(body["meals"].map { |m| [m["weekday"], m["meal_slot"], m["servings"]] })
+      expect(body["meals"].map { |m| [m["weekday"], m["meal_slot"], m["batches"]] })
         .to eq([["sunday", "breakfast", 4], ["wednesday", "dinner", 2]])
       expect(body["meals"].first["recipe"]).to include("id" => recipe.id)
     end
@@ -116,9 +116,9 @@ RSpec.describe "API plan templates", type: :request do
   end
 
   describe "POST /api/v1/meal_plans/:date/apply_template" do
-    # Saved from Sunday 2026-11-01: Sunday breakfast (4 servings), Wednesday dinner.
+    # Saved from Sunday 2026-11-01: Sunday breakfast (4 batches), Wednesday dinner.
     let!(:template) do
-      plan(sunday, :breakfast, servings: 4)
+      plan(sunday, :breakfast, batches: 4)
       plan(sunday + 3.days, :dinner)
       PlanTemplate.build_from(household: household, user: user, dates: sunday..(sunday + 6.days), name: "Usual").tap(&:save!)
     end
@@ -129,7 +129,7 @@ RSpec.describe "API plan templates", type: :request do
     end
 
     def planned
-      response.parsed_body["planned_meals"].map { |m| [m["date"], m["meal_slot"], m["servings"]] }
+      response.parsed_body["planned_meals"].map { |m| [m["date"], m["meal_slot"], m["batches"]] }
     end
 
     it "plans the template's meals on the matching weekdays" do
@@ -164,7 +164,7 @@ RSpec.describe "API plan templates", type: :request do
 
     it "leaves out and counts recipes the user can no longer see" do
       hidden = create(:recipe)
-      template.meals.create!(recipe: hidden, wday: 5, meal_slot: :lunch, servings: 2)
+      template.meals.create!(recipe: hidden, wday: 5, meal_slot: :lunch, batches: 2)
       hidden.update!(visibility: :only_me)
 
       apply

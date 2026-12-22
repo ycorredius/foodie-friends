@@ -13,10 +13,16 @@ RSpec.describe Household, type: :model do
     expect(household.errors.attribute_names).to contain_exactly(:name, :size)
   end
 
+  it "makes the fewest whole batches that feed everyone" do
+    household = build(:user).build_household(name: "Home", size: 5)
+    batches = [2, 4, 5, 6].map { |servings| household.batches_for(build(:recipe, servings: servings)) }
+    expect(batches).to eq([3, 2, 1, 1])
+  end
+
   it "is deleted, with its planned meals, when its last member is deleted" do
     user = create(:user)
     household = user.household
-    household.planned_meals.create!(recipe: create(:recipe), date: Date.current, meal_slot: :dinner, servings: 2)
+    household.planned_meals.create!(recipe: create(:recipe), date: Date.current, meal_slot: :dinner, batches: 2)
 
     user.destroy
 

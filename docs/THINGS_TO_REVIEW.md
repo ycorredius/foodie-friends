@@ -75,12 +75,12 @@ Together these stop accidental overwrites. Every member of a household still has
 **Decided:** nothing yet. Raised 2026-11-13 as an idea to think through before it goes on the roadmap. Many people cook a batch of meals for the whole week on one day; it fits the budget mission well, because batch cooking and buying in bulk are among the biggest real savings and waste less food.
 
 **Idea so far: separate when you eat from when you cook**
-- Keep the plan as *what you eat when*: planned meals stay one recipe on a date and slot, with servings.
+- Keep the plan as *what you eat when*: planned meals stay one recipe on a date and slot, in whole batches.
 - Add a **prep session** on top: a day on which the household cooks batches that cover a set of planned meals (e.g. Sunday: burrito bowls ×5 for Mon–Fri lunch, chili ×4 for four dinners).
 - Grocery lists, costs, budgets and suggestions all read the plan, so they'd keep working unchanged; plan templates and shared weeks would carry prep weeks too.
 
 **What it could add**
-- A **prep day view:** each recipe scaled to its full batch, and how to portion it ("5 containers: Mon–Fri lunch").
+- A **prep day view:** each recipe's full batch, and how to portion it ("5 containers: Mon–Fri lunch").
 - A **prep week view** (the week's menu): the meals made for that week, with how many portions of each are left, which days and slots they're for, and links to their recipes. During the week it answers "what's in the fridge, and what's for lunch today?"; portions could be ticked off as they're eaten.
 - A **gather ingredients screen** for prep day: everything to take out before cooking, each ingredient combined across all the session's recipes (e.g. "garlic: 9 cloves") with the split per recipe underneath, ticked off as it's set out. It's different from the grocery list: the grocery list is what to *buy* (whole packages, by store aisle), this is what to *use* (exact amounts, perhaps grouped by where it's kept: fridge, pantry, freezer). It reuses the grocery list's way of combining amounts, and could also be useful for cooking a single recipe, not just prep days.
 - **How long food keeps:** fridge life and whether a recipe freezes well, as structured recipe data (not tags, since the app calculates and warns with them). Warn when a meal would be eaten after its fridge life and suggest freezing those portions. Food safety guidance must come from a reliable source such as USDA.

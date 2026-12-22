@@ -21,8 +21,8 @@ RSpec.describe "API grocery list preview", type: :request do
     end
   end
 
-  def plan(recipe, date = sunday, slot = :dinner, servings: 4)
-    household.planned_meals.create!(recipe: recipe, date: date, meal_slot: slot, servings: servings)
+  def plan(recipe, date = sunday, slot = :dinner, batches: 1)
+    household.planned_meals.create!(recipe: recipe, date: date, meal_slot: slot, batches: batches)
   end
 
   def items
@@ -33,10 +33,10 @@ RSpec.describe "API grocery list preview", type: :request do
     items.find { |i| i["name"] == name }
   end
 
-  it "combines the same ingredient across meals, scaled to each meal's servings" do
+  it "combines the same ingredient across meals, multiplied by each meal's batches" do
     soup = recipe_with(["milk", 1, "cup"], ["onion", 1, "each"])
     pie = recipe_with(["milk", 4, "tbsp"], ["onion", 2, "each"])
-    plan(soup, servings: 8)
+    plan(soup, batches: 2)
     plan(pie, sunday + 1.day)
 
     get preview_api_v1_grocery_lists_path, params: week, headers: headers
@@ -133,7 +133,7 @@ RSpec.describe "API grocery list preview", type: :request do
   end
 
   it "only uses the user's own household" do
-    create(:user).household.planned_meals.create!(recipe: recipe_with(["onion", 1, "each"]), date: sunday, meal_slot: :dinner, servings: 1)
+    create(:user).household.planned_meals.create!(recipe: recipe_with(["onion", 1, "each"]), date: sunday, meal_slot: :dinner, batches: 1)
 
     get preview_api_v1_grocery_lists_path, params: week, headers: headers
     expect(response.parsed_body).to include("sections" => [], "unavailable_meals_count" => 0)

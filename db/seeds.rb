@@ -43,7 +43,7 @@ ActiveRecord::Base.transaction do
     if meals.where(date: week).none?
       starter = kitchen.recipes.index_by(&:title)
       [
-        [0, :breakfast, "Overnight Oats"],
+        [0, :breakfast, "Overnight Oats", 2],
         [0, :dinner, "Black Bean Chili"],
         [1, :lunch, "Lentil Soup"],
         [1, :dinner, "Sheet Pan Chicken and Vegetables"],
@@ -52,8 +52,8 @@ ActiveRecord::Base.transaction do
         [4, :dinner, "Chicken Fried Rice"],
         [5, :breakfast, "Fluffy Pancakes"],
         [6, :dinner, "Black Bean Chili"]
-      ].each do |day, slot, title|
-        meals.create!(recipe: starter.fetch(title), date: week.first + day, meal_slot: slot, servings: 4)
+      ].each do |day, slot, title, batches = 1|
+        meals.create!(recipe: starter.fetch(title), date: week.first + day, meal_slot: slot, batches: batches)
       end
       puts "Planned #{week.first}..#{week.last} for the demo account"
     end
