@@ -246,6 +246,70 @@ RSpec.describe "API saved grocery lists", type: :request do
     end
   end
 
+  describe "PATCH /api/v1/grocery_lists/:id" do
+    let(:list) do
+      plan(recipe_with(["onion", 1, "each"], ["leek", 1, "each"], ["milk", 1, "cup"]))
+      create_list
+    end
+
+    def id_of(name)
+      list.items.find_by!(name: name).id
+    end
+
+    def statuses
+      list.items.reload.to_h { |item| [item.name, item.status] }
+    end
+
+    def set_statuses(*items, headers: self.headers)
+      patch api_v1_grocery_list_path(list), params: {grocery_list: {items: items}}, headers: headers, as: :json
+    end
+
+    it "sets several statuses and responds with the whole list" do
+      set_statuses({id: id_of("onion"), status: "bought"}, {id: id_of("leek"), status: "have"})
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("id" => list.id, "start_date" => "2026-11-01")
+      expect(items.to_h { |i| [i["name"], i["status"]] }).to eq("onion" => "bought", "leek" => "have", "milk" => "to_buy")
+      expect(item("onion")["recipes"].size).to eq(1)
+      expect(statuses).to eq("onion" => "bought", "leek" => "have", "milk" => "to_buy")
+    end
+
+    it "uses the last status when an item is listed twice" do
+      set_statuses({id: id_of("onion"), status: "bought"}, {id: id_of("onion"), status: "to_buy"})
+      expect(statuses["onion"]).to eq("to_buy")
+    end
+
+    it "changes nothing if any status is unknown" do
+      set_statuses({id: id_of("onion"), status: "bought"}, {id: id_of("leek"), status: "lost"})
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body["errors"]).to eq("items" => ["have an unknown status"])
+      expect(statuses.values.uniq).to eq(["to_buy"])
+    end
+
+    it "skips items that aren't on the list, including other households' items" do
+      others = create(:user).household.grocery_lists.create!(start_date: sunday, end_date: sunday)
+        .items.create!(name: "rice", manual: true)
+
+      set_statuses({id: 0, status: "bought"}, {id: others.id, status: "bought"}, {id: id_of("milk"), status: "bought"})
+
+      expect(response).to have_http_status(:ok)
+      expect(statuses["milk"]).to eq("bought")
+      expect(others.reload.status).to eq("to_buy")
+    end
+
+    it "only changes the user's own household's lists" do
+      set_statuses({id: id_of("onion"), status: "bought"},
+        headers: {Authorization: "Bearer #{create(:session, user: create(:user)).token}"})
+      expect(response).to have_http_status(:not_found)
+      expect(statuses["onion"]).to eq("to_buy")
+    end
+
+    it "requires items" do
+      patch api_v1_grocery_list_path(list), params: {grocery_list: {name: "New name"}}, headers: headers, as: :json
+      expect(response).to have_http_status(:bad_request)
+    end
+  end
+
   describe "DELETE /api/v1/grocery_lists/:id" do
     it "deletes the list and its items" do
       plan(recipe_with(["onion", 1, "each"]))
