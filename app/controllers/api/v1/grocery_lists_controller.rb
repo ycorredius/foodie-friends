@@ -43,6 +43,19 @@ class Api::V1::GroceryListsController < Api::V1::BaseController
     end
   end
 
+  # Sets the status of the items given, e.g. a run of check-offs:
+  # `{grocery_list: {items: [{id, status}, ...]}}`. Other items stay as they
+  # are (see GroceryList#update_item_statuses).
+  def update
+    @grocery_list = household.grocery_lists.find(params[:id])
+    if @grocery_list.update_item_statuses(params.expect(grocery_list: {items: [[:id, :status]]})[:items])
+      set_items(@grocery_list.items)
+      render :show
+    else
+      render json: {errors: @grocery_list.errors}, status: :unprocessable_entity
+    end
+  end
+
   def destroy
     household.grocery_lists.find(params[:id]).destroy
     head :no_content
